@@ -2,3 +2,4 @@ streamlit
 pandas
 selenium
 playwright
+openpyxl
