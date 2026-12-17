@@ -646,6 +646,7 @@ async def open_workers(ctx, base, n_tabs, notes):
 #                     pass
 #         run.tick("Mukammal")
 
+
 async def execute(tasks, n_tabs, sync_cases, run):
     async with async_playwright() as p:
 
@@ -703,7 +704,6 @@ async def execute(tasks, n_tabs, sync_cases, run):
             await browser.close()
 
         run.tick("Mukammal")
-
 
 # ---------------- Input helpers (Excel + manual) ----------------
 def clean_cell(v):
