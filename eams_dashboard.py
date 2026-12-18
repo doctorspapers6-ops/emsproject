@@ -619,91 +619,34 @@ async def open_workers(ctx, base, n_tabs, notes):
     return pages
 
 
-# async def execute(tasks, n_tabs, sync_cases, run):
-#     async with async_playwright() as p:
-#         browser = await p.chromium.connect_over_cdp("http://127.0.0.1:9222")
-#         ctx = browser.contexts[0]
-#         base = await pick_page(ctx)
-#         await ensure_lien_tab(base)
-#         pages = await open_workers(ctx, base, n_tabs, run.notes)
-#         run.notes.append(f"{len(pages)} tab(s) se kaam hua.")
-
-#         queue = asyncio.Queue()
-#         for t in tasks:
-#             run.push(queue, t)
-#         run.tick("Shuru...")
-#         workers = [asyncio.create_task(worker(pg, queue, run, sync_cases)) for pg in pages]
-#         try:
-#             await queue.join()
-#         finally:
-#             for w in workers:
-#                 w.cancel()
-#             await asyncio.gather(*workers, return_exceptions=True)
-#             for pg in pages[1:]:
-#                 try:
-#                     await pg.close()
-#                 except Exception:
-#                     pass
-#         run.tick("Mukammal")
-
-
 async def execute(tasks, n_tabs, sync_cases, run):
     async with async_playwright() as p:
-
-        # Cloud server par Chromium launch karein
-        browser = await p.chromium.launch(
-            headless=True
-        )
-
-        ctx = await browser.new_context()
-
-        base = await ctx.new_page()
-
+        browser = await p.chromium.connect_over_cdp("http://127.0.0.1:9222")
+        ctx = browser.contexts[0]
+        base = await pick_page(ctx)
         await ensure_lien_tab(base)
-
-        pages = await open_workers(
-            ctx, base, n_tabs, run.notes
-        )
-
-        run.notes.append(
-            f"{len(pages)} tab(s) se kaam hua."
-        )
+        pages = await open_workers(ctx, base, n_tabs, run.notes)
+        run.notes.append(f"{len(pages)} tab(s) se kaam hua.")
 
         queue = asyncio.Queue()
-
         for t in tasks:
             run.push(queue, t)
-
         run.tick("Shuru...")
-
-        workers = [
-            asyncio.create_task(
-                worker(pg, queue, run, sync_cases)
-            )
-            for pg in pages
-        ]
-
+        workers = [asyncio.create_task(worker(pg, queue, run, sync_cases)) for pg in pages]
         try:
             await queue.join()
-
         finally:
             for w in workers:
                 w.cancel()
-
-            await asyncio.gather(
-                *workers,
-                return_exceptions=True
-            )
-
-            for pg in pages:
+            await asyncio.gather(*workers, return_exceptions=True)
+            for pg in pages[1:]:
                 try:
                     await pg.close()
                 except Exception:
                     pass
-
-            await browser.close()
-
         run.tick("Mukammal")
+
+
 
 # ---------------- Input helpers (Excel + manual) ----------------
 def clean_cell(v):
